@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeAI — AI Receptionist for Home Service Trades</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --cream: #FAF8F5;
+            --warm-white: #FFFDF9;
+            --charcoal: #1A1A1A;
+            --soft-black: #2D2D2D;
+            --warm-gray: #6B6B6B;
+            --light-gray: #E8E4DF;
+            --accent: #C4956A;
+            --accent-hover: #B0855A;
+            --success: #2E7D4A;
+            --danger: #C0392B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--warm-white);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(255,253,249,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 0 5%;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled { box-shadow: 0 2px 30px rgba(0,0,0,0.06); }
+        .nav-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; height: 72px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem; font-weight: 700; color: var(--charcoal);
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 40px; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--warm-gray);
+            font-weight: 500; font-size: 0.95rem; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--charcoal); }
+        .nav-cta {
+            background: var(--charcoal); color: var(--warm-white) !important;
+            padding: 10px 24px; border-radius: 100px; font-weight: 600; transition: all 0.3s;
+        }
+        .nav-cta:hover { background: var(--accent); color: var(--warm-white) !important; }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 120px 5% 80px; position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(196,149,106,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(196,149,106,0.05) 0%, transparent 50%),
+                var(--warm-white);
+        }
+        .hero-inner {
+            max-width: 1400px; width: 100%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+            align-items: center; position: relative; z-index: 1;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(196,149,106,0.12); color: var(--accent);
+            padding: 8px 18px; border-radius: 100px;
+            font-size: 0.85rem; font-weight: 600; margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease;
+        }
+        .hero-badge .pulse { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(1.2); } }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 700;
+            line-height: 1.1; color: var(--charcoal); margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease 0.1s both;
+        }
+        .hero h1 em { font-style: italic; color: var(--accent); }
+        .hero-subtitle {
+            font-size: 1.25rem; color: var(--warm-gray);
+            max-width: 520px; margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        .hero-cta-group { display: flex; gap: 16px; margin-bottom: 48px; animation: fadeInUp 0.8s ease 0.3s both; }
+        .btn-primary {
+            background: var(--charcoal); color: var(--warm-white);
+            padding: 16px 36px; border-radius: 100px; font-weight: 600; font-size: 1rem;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+            transition: all 0.3s ease; border: none; cursor: pointer;
+        }
+        .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 40px rgba(196,149,106,0.3); }
+        .btn-secondary {
+            background: transparent; color: var(--charcoal);
+            padding: 16px 36px; border-radius: 100px; font-weight: 600; font-size: 1rem;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+            border: 2px solid var(--light-gray); transition: all 0.3s ease; cursor: pointer;
+        }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .hero-stats { display: flex; gap: 40px; animation: fadeInUp 0.8s ease 0.4s both; }
+        .hero-stat { text-align: left; }
+        .hero-stat .number { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--charcoal); }
+        .hero-stat .label { font-size: 0.85rem; color: var(--warm-gray); font-weight: 500; }
+
+        .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+        .phone-mockup {
+            width: 320px; height: 640px; background: var(--charcoal);
+            border-radius: 48px; padding: 12px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.1) inset;
+            position: relative; animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .phone-screen {
+            width: 100%; height: 100%; background: linear-gradient(180deg, #1E1E2E 0%, #2D2D3D 100%);
+            border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; position: relative;
+        }
+        .phone-notch { width: 120px; height: 28px; background: var(--charcoal); border-radius: 0 0 20px 20px; margin: 0 auto; position: relative; z-index: 2; }
+        .phone-content { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .call-card {
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 16px; animation: slideIn 0.5s ease both;
+        }
+        .call-card:nth-child(1) { animation-delay: 0.5s; }
+        .call-card:nth-child(2) { animation-delay: 0.7s; }
+        .call-card:nth-child(3) { animation-delay: 0.9s; }
+        .call-card:nth-child(4) { animation-delay: 1.1s; }
+        @keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+        .call-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .call-card .caller { color: #fff; font-weight: 600; font-size: 0.9rem; }
+        .call-card .time { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+        .call-card .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-size: 0.75rem; font-weight: 600; }
+        .status-booked { background: rgba(46,125,74,0.2); color: #4ADE80; }
+        .status-answered { background: rgba(196,149,106,0.2); color: var(--accent); }
+        .status-emergency { background: rgba(192,57,43,0.2); color: #FF6B6B; }
+        .call-card .detail { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-top: 6px; }
+        .phone-bottom { padding: 16px; display: flex; justify-content: center; gap: 12px; }
+        .phone-btn { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; cursor: pointer; transition: all 0.3s; }
+        .phone-btn.green { background: #2E7D4A; color: white; }
+        .phone-btn.red { background: #C0392B; color: white; }
+        .phone-btn:hover { transform: scale(1.1); }
+
+        .float-card {
+            position: absolute; background: white; border-radius: 16px;
+            padding: 16px 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            display: flex; align-items: center; gap: 12px;
+            animation: floatCard 4s ease-in-out infinite;
+        }
+        .float-card.left { left: -60px; top: 30%; animation-delay: 0s; }
+        .float-card.right { right: -40px; bottom: 25%; animation-delay: 2s; }
+        @keyframes floatCard { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .float-card .icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .float-card.left .icon { background: rgba(46,125,74,0.1); color: var(--success); }
+        .float-card.right .icon { background: rgba(196,149,106,0.1); color: var(--accent); }
+        .float-card .text { font-size: 0.85rem; font-weight: 600; }
+        .float-card .sub { font-size: 0.75rem; color: var(--warm-gray); }
+
+        .pain-section {
+            padding: 120px 5%; background: var(--charcoal); color: var(--warm-white);
+            position: relative; overflow: hidden;
+        }
+        .pain-section::before {
+            content: ''; position: absolute; top: -50%; right: -20%;
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(196,149,106,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .pain-inner { max-width: 1400px; margin: 0 auto; }
+        .section-label {
+            font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 2px; color: var(--accent); margin-bottom: 16px;
+        }
+        .pain-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700;
+            line-height: 1.15; margin-bottom: 60px; max-width: 700px;
+        }
+        .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .pain-card {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px; padding: 32px; transition: all 0.4s ease;
+        }
+        .pain-card:hover {
+            background: rgba(255,255,255,0.08); border-color: rgba(196,149,106,0.3); transform: translateY(-4px);
+        }
+        .pain-card .stat { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+        .pain-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--warm-white); }
+        .pain-card p { font-size: 0.9rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+        .how-section { padding: 120px 5%; background: var(--warm-white); }
+        .how-inner { max-width: 1400px; margin: 0 auto; text-align: center; }
+        .how-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 16px; }
+        .how-section .subtitle { color: var(--warm-gray); font-size: 1.1rem; max-width: 600px; margin: 0 auto 60px; }
+        .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: left; }
+        .feature-card {
+            background: white; border: 1px solid var(--light-gray); border-radius: 24px;
+            padding: 36px 28px; transition: all 0.4s ease; position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--accent); transform: scaleX(0); transition: transform 0.4s ease;
+        }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.08); transform: translateY(-4px); border-color: transparent; }
+        .feature-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 20px; }
+        .feature-card:nth-child(1) .feature-icon { background: rgba(196,149,106,0.1); color: var(--accent); }
+        .feature-card:nth-child(2) .feature-icon { background: rgba(46,125,74,0.1); color: var(--success); }
+        .feature-card:nth-child(3) .feature-icon { background: rgba(45,45,45,0.08); color: var(--charcoal); }
+        .feature-card:nth-child(4) .feature-icon { background: rgba(192,57,43,0.08); color: var(--danger); }
+        .feature-card:nth-child(5) .feature-icon { background: rgba(196,149,106,0.1); color: var(--accent); }
+        .feature-card:nth-child(6) .feature-icon { background: rgba(46,125,74,0.1); color: var(--success); }
+        .feature-card:nth-child(7) .feature-icon { background: rgba(45,45,45,0.08); color: var(--charcoal); }
+        .feature-card:nth-child(8) .feature-icon { background: rgba(192,57,43,0.08); color: var(--danger); }
+        .feature-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+        .feature-card p { font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; }
+
+        .trades-section { padding: 120px 5%; background: var(--cream); }
+        .trades-inner { max-width: 1400px; margin: 0 auto; }
+        .trades-header { text-align: center; margin-bottom: 60px; }
+        .trades-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 16px; }
+        .trades-header p { color: var(--warm-gray); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .trades-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .trade-card {
+            background: white; border-radius: 24px; padding: 40px 28px;
+            text-align: center; transition: all 0.4s ease;
+            border: 1px solid var(--light-gray); cursor: pointer;
+        }
+        .trade-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(0,0,0,0.1); border-color: var(--accent); }
+        .trade-icon { width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px; background: rgba(196,149,106,0.08); color: var(--accent); }
+        .trade-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+        .trade-card p { font-size: 0.85rem; color: var(--warm-gray); line-height: 1.5; }
+
+        .pricing-section { padding: 120px 5%; background: var(--warm-white); }
+        .pricing-inner { max-width: 1200px; margin: 0 auto; text-align: center; }
+        .pricing-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 16px; }
+        .pricing-section .subtitle { color: var(--warm-gray); font-size: 1.1rem; max-width: 600px; margin: 0 auto 60px; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; }
+        .pricing-card {
+            background: white; border: 2px solid var(--light-gray); border-radius: 28px;
+            padding: 40px 32px; transition: all 0.4s ease; position: relative;
+        }
+        .pricing-card.popular { border-color: var(--accent); box-shadow: 0 20px 60px rgba(196,149,106,0.15); transform: scale(1.03); }
+        .pricing-card.popular::before {
+            content: 'Most Popular'; position: absolute; top: -14px; left: 50%;
+            transform: translateX(-50%); background: var(--accent); color: white;
+            padding: 6px 20px; border-radius: 100px; font-size: 0.8rem; font-weight: 700;
+        }
+        .pricing-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(0,0,0,0.1); }
+        .pricing-card.popular:hover { transform: scale(1.03) translateY(-6px); }
+        .pricing-card .tier-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+        .pricing-card .tier-desc { font-size: 0.9rem; color: var(--warm-gray); margin-bottom: 24px; }
+        .pricing-card .price { font-family: 'Playfair Display', serif; font-size: 3.2rem; font-weight: 700; color: var(--charcoal); margin-bottom: 4px; }
+        .pricing-card .price span { font-size: 1rem; font-weight: 400; color: var(--warm-gray); }
+        .pricing-card .setup-fee { font-size: 0.9rem; color: var(--warm-gray); margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--light-gray); }
+        .pricing-card ul { list-style: none; margin-bottom: 32px; }
+        .pricing-card ul li { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.9rem; }
+        .pricing-card ul li i { color: var(--success); font-size: 0.85rem; }
+        .pricing-card .cta-btn { width: 100%; text-align: center; justify-content: center; }
+
+        .roi-section { padding: 120px 5%; background: var(--charcoal); color: var(--warm-white); }
+        .roi-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .roi-left h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 20px; }
+        .roi-left p { color: rgba(255,255,255,0.6); font-size: 1.05rem; margin-bottom: 32px; }
+        .roi-highlight { display: flex; gap: 24px; }
+        .roi-highlight-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px 24px; flex: 1; }
+        .roi-highlight-item .num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--accent); }
+        .roi-highlight-item .txt { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+        .roi-calculator { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 28px; padding: 40px; }
+        .roi-calculator h3 { font-size: 1.3rem; margin-bottom: 24px; }
+        .calc-field { margin-bottom: 20px; }
+        .calc-field label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+        .calc-field input, .calc-field select { width: 100%; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: white; font-size: 1rem; font-family: 'DM Sans', sans-serif; }
+        .calc-field input:focus, .calc-field select:focus { outline: none; border-color: var(--accent); }
+        .calc-result { background: var(--accent); border-radius: 16px; padding: 24px; margin-top: 24px; text-align: center; }
+        .calc-result .label { font-size: 0.85rem; opacity: 0.8; margin-bottom: 4px; }
+        .calc-result .value { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; }
+
+        .testimonials-section { padding: 120px 5%; background: var(--cream); }
+        .testimonials-inner { max-width: 1400px; margin: 0 auto; text-align: center; }
+        .testimonials-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 60px; }
+        .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; }
+        .testimonial-card { background: white; border-radius: 24px; padding: 36px; border: 1px solid var(--light-gray); transition: all 0.4s ease; }
+        .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+        .testimonial-card .stars { color: var(--accent); margin-bottom: 16px; font-size: 0.9rem; }
+        .testimonial-card .quote { font-size: 1rem; line-height: 1.7; color: var(--soft-black); margin-bottom: 24px; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 14px; }
+        .testimonial-author .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #D4A574); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.1rem; }
+        .testimonial-author .name { font-weight: 700; font-size: 0.95rem; }
+        .testimonial-author .role { font-size: 0.85rem; color: var(--warm-gray); }
+
+        .demo-section { padding: 120px 5%; background: var(--warm-white); }
+        .demo-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+        .demo-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 16px; }
+        .demo-section .subtitle { color: var(--warm-gray); font-size: 1.1rem; margin-bottom: 48px; }
+        .demo-widget { background: white; border: 2px solid var(--light-gray); border-radius: 32px; padding: 48px; max-width: 600px; margin: 0 auto 40px; }
+        .demo-mic { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #D4A574); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; cursor: pointer; transition: all 0.3s; box-shadow: 0 10px 40px rgba(196,149,106,0.3); }
+        .demo-mic:hover { transform: scale(1.1); box-shadow: 0 15px 50px rgba(196,149,106,0.4); }
+        .demo-mic i { color: white; font-size: 1.8rem; }
+        .demo-widget h3 { font-size: 1.3rem; margin-bottom: 8px; }
+        .demo-widget p { color: var(--warm-gray); font-size: 0.95rem; }
+        .demo-info { display: flex; justify-content: center; gap: 40px; margin-top: 32px; }
+        .demo-info-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--warm-gray); }
+        .demo-info-item i { color: var(--accent); }
+
+        .booking-section { padding: 120px 5%; background: var(--charcoal); color: var(--warm-white); position: relative; overflow: hidden; }
+        .booking-section::before { content: ''; position: absolute; bottom: -30%; left: -20%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(196,149,106,0.1) 0%, transparent 70%); pointer-events: none; }
+        .booking-inner { max-width: 800px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+        .booking-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 16px; }
+        .booking-section .subtitle { color: rgba(255,255,255,0.6); font-size: 1.1rem; margin-bottom: 48px; }
+        .booking-form { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 28px; padding: 48px; text-align: left; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .form-field { margin-bottom: 20px; }
+        .form-field label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: white; font-size: 1rem; font-family: 'DM Sans', sans-serif; transition: all 0.3s; }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--accent); }
+        .form-field textarea { min-height: 120px; resize: vertical; }
+        .booking-form .btn-primary { width: 100%; justify-content: center; margin-top: 8px; padding: 18px; font-size: 1.1rem; }
+        .booking-form .btn-primary:hover { background: var(--accent); }
+        .form-note { text-align: center; margin-top: 20px; font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+
+        footer { background: var(--charcoal); color: var(--warm-white); padding: 80px 5% 40px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .footer-inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; }
+        .footer-brand .logo { color: var(--warm-white); margin-bottom: 16px; display: inline-block; }
+        .footer-brand p { color: rgba(255,255,255,0.5); font-size: 0.9rem; line-height: 1.7; max-width: 300px; }
+        .footer-col h4 { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; color: var(--warm-white); }
+        .footer-col a { display: block; color: rgba(255,255,255,0.5); text-decoration: none; padding: 6px 0; font-size: 0.9rem; transition: color 0.3s; }
+        .footer-col a:hover { color: var(--accent); }
+        .footer-bottom { max-width: 1400px; margin: 60px auto 0; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 1024px) {
+            .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 60px; }
+            .hero-subtitle { margin: 0 auto 40px; }
+            .hero-cta-group { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-visual { order: -1; }
+            .phone-mockup { width: 280px; height: 560px; }
+            .float-card { display: none; }
+            .pain-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .trades-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+            .roi-inner { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .footer-inner { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero { padding: 100px 5% 60px; }
+            .hero h1 { font-size: 2.4rem; }
+            .hero-cta-group { flex-direction: column; }
+            .hero-stats { flex-direction: column; gap: 24px; text-align: center; }
+            .pain-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .trades-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+            .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+            .demo-info { flex-direction: column; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="logo">Home<span>AI</span></a>
+            <div class="nav-links">
+                <a href="#how-it-works">How It Works</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#roi">ROI Calculator</a>
+                <a href="#demo">Try Demo</a>
+                <a href="#book" class="nav-cta">Book a Demo</a>
+            </div>
+            <button class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-badge"><span class="pulse"></span>Now serving HVAC, Plumbing, Roofing &amp; Electrical</div>
+                <h1>Your business never <em>misses a call</em></h1>
+                <p class="hero-subtitle">AI receptionist built for home service trades. Answers every call 24/7, books appointments, qualifies leads, and follows up until they close.</p>
+                <div class="hero-cta-group">
+                    <a href="#book" class="btn-primary"><i class="fas fa-calendar"></i>Book a Free Demo</a>
+                    <a href="#demo" class="btn-secondary"><i class="fas fa-play"></i>Talk to Our AI</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat"><div class="number">62%</div><div class="label">of contractor calls go unanswered</div></div>
+                    <div class="hero-stat"><div class="number">$275-1,200</div><div class="label">lost per missed service call</div></div>
+                    <div class="hero-stat"><div class="number">$45K-120K</div><div class="label">lost per year to missed calls</div></div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="phone-notch"></div>
+                        <div class="phone-content">
+                            <div class="call-card">
+                                <div class="call-card-header"><span class="caller">Sarah M.</span><span class="time">2 min ago</span></div>
+                                <span class="status status-booked"><i class="fas fa-check"></i> Appointment Booked</span>
+                                <div class="detail">HVAC repair - Tue 3:00 PM</div>
+                            </div>
+                            <div class="call-card">
+                                <div class="call-card-header"><span class="caller">Mike R.</span><span class="time">8 min ago</span></div>
+                                <span class="status status-answered"><i class="fas fa-phone"></i> Call Answered</span>
+                                <div class="detail">Plumbing emergency - routed to on-call</div>
+                            </div>
+                            <div class="call-card">
+                                <div class="call-card-header"><span class="caller">Jennifer K.</span><span class="time">15 min ago</span></div>
+                                <span class="status status-booked"><i class="fas fa-check"></i> Estimate Scheduled</span>
+                                <div class="detail">Roof inspection - Wed 10:00 AM</div>
+                            </div>
+                            <div class="call-card">
+                                <div class="call-card-header"><span class="caller">David L.</span><span class="time">32 min ago</span></div>
+                                <span class="status status-emergency"><i class="fas fa-exclamation"></i> Emergency Escalated</span>
+                                <div class="detail">Electrical outage - sent to owner</div>
+                            </div>
+                        </div>
+                        <div class="phone-bottom">
+                            <div class="phone-btn green"><i class="fas fa-phone"></i></div>
+                            <div class="phone-btn red"><i class="fas fa-phone-slash"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="float-card left"><div class="icon"><i class="fas fa-chart-line"></i></div><div><div class="text">+91% Revenue</div><div class="sub">from AI adoption</div></div></div>
+                <div class="float-card right"><div class="icon"><i class="fas fa-clock"></i></div><div><div class="text">24/7 Coverage</div><div class="sub">even at 2 AM</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pain-section" id="pain">
+        <div class="pain-inner">
+            <div class="section-label">The Problem</div>
+            <h2>Every missed call is a missed job - and contractors miss <em>a lot</em> of calls</h2>
+            <div class="pain-grid">
+                <div class="pain-card reveal"><div class="stat">62%</div><h3>Calls Go Unanswered</h3><p>Contractors are on jobs, in attics, under sinks. Their hands are full. Your phone rings. Nobody picks up. That caller hires your competitor.</p></div>
+                <div class="pain-card reveal"><div class="stat">85%</div><h3>Never Call Back</h3><p>When a caller reaches voicemail, 85% hang up and never call again. They move on to the next Google result. Your ad spend goes to waste.</p></div>
+                <div class="pain-card reveal"><div class="stat">78%</div><h3>Hire the First Responder</h3><p>78% of customers hire the first business that responds. If you are not answering in real-time, you are not even in the race.</p></div>
+                <div class="pain-card reveal"><div class="stat">48%</div><h3>Never Follow Up</h3><p>Nearly half of contractors never follow up on estimates. 35% of all bookings come from follow-ups #4 and #5 - but most quit after one.</p></div>
+                <div class="pain-card reveal"><div class="stat">$45K</div><h3>Lost Per Year</h3><p>The average contractor loses $45,000-$120,000 annually to missed calls. One $8,000 roofing job covers 3+ months of our service.</p></div>
+                <div class="pain-card reveal"><div class="stat">80%</div><h3>Need 5+ Touches</h3><p>80% of sales require 5+ follow-ups to close. Most contractors stop at one. Our AI never stops - it follows up automatically until they book.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+        <div class="how-inner">
+            <div class="section-label" style="color:var(--accent);">What HomeAI Handles</div>
+            <h2>Every call. Every lead. Every follow-up.</h2>
+            <p class="subtitle">Your complete lead-to-revenue system, running 24/7 while you focus on the job.</p>
+            <div class="features-grid">
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-phone-volume"></i></div><h3>Answers Every Call</h3><p>24/7 AI voice agent answers calls when you are on a job, after hours, or when lines are busy. Never sends anyone to voicemail.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-calendar-check"></i></div><h3>Books Appointments</h3><p>Integrates with your calendar to book estimates and service calls in real-time. Syncs with Google Calendar, Calendly, and major CRMs.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-robot"></i></div><h3>Website Chatbot</h3><p>Captures visitors who would rather chat than call. Answers FAQs, qualifies leads, and books estimates directly from your website.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-sync-alt"></i></div><h3>Auto Follow-Up</h3><p>5-touch SMS and email sequences after every estimate. 35% of bookings come from follow-ups #4 and #5. We never forget.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-star"></i></div><h3>Review Generation</h3><p>Automatically requests 5-star reviews from happy customers after job completion. Builds your Google reputation while you sleep.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-chart-bar"></i></div><h3>Weekly Reports</h3><p>See exactly how many calls were answered, leads captured, appointments booked, and revenue recovered - delivered to your inbox every Monday.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-bolt"></i></div><h3>Emergency Routing</h3><p>Detects emergency calls (burst pipes, AC outage, electrical hazards) and routes them immediately to your on-call technician or owner.</p></div>
+                <div class="feature-card reveal"><div class="feature-icon"><i class="fas fa-hand-holding-usd"></i></div><h3>Lead Qualification</h3><p>Asks the right questions - service type, location, urgency, budget - so you walk into every estimate knowing exactly what you are dealing with.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="trades-section" id="trades">
+        <div class="trades-inner">
+            <div class="trades-header">
+                <div class="section-label" style="color:var(--accent);">Built For Your Trade</div>
+                <h2>Trades we serve</h2>
+                <p>Pre-trained on industry-specific language, workflows, and customer scenarios. Not generic. Built for you.</p>
+            </div>
+            <div class="trades-grid">
+                <div class="trade-card reveal"><div class="trade-icon"><i class="fas fa-snowflake"></i></div><h3>HVAC</h3><p>Knows freon leaks, compressor failures, and seasonal tune-ups. Books service calls and maintenance plans.</p></div>
+                <div class="trade-card reveal"><div class="trade-icon"><i class="fas fa-faucet"></i></div><h3>Plumbing</h3><p>Handles burst pipes, water heater issues, drain cleaning. Routes emergencies to your on-call plumber.</p></div>
+                <div class="trade-card reveal"><div class="trade-icon"><i class="fas fa-home"></i></div><h3>Roofing</h3><p>Qualifies storm damage, schedules inspections, captures insurance claims. Books estimates for repairs and replacements.</p></div>
+                <div class="trade-card reveal"><div class="trade-icon"><i class="fas fa-bolt"></i></div><h3>Electrical</h3><p>Understands panel upgrades, outlet installations, and outage emergencies. Routes hazards immediately.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+        <div class="pricing-inner">
+            <div class="section-label" style="color:var(--accent);">Pricing</div>
+            <h2>Simple, transparent pricing</h2>
+            <p class="subtitle">One captured job pays for 3-10 months of service. Every plan includes full setup, training, and management.</p>
+            <div class="pricing-grid">
+                <div class="pricing-card reveal">
+                    <div class="tier-name">Starter</div>
+                    <div class="tier-desc">For solo operators with 1-3 crew members</div>
+                    <div class="price">$1,500<span>/mo</span></div>
+                    <div class="setup-fee">+$2,500 one-time setup</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 24/7 AI voice agent</li>
+                        <li><i class="fas fa-check"></i> Basic SMS follow-up (3 touches)</li>
+                        <li><i class="fas fa-check"></i> Calendar integration</li>
+                        <li><i class="fas fa-check"></i> Emergency call routing</li>
+                        <li><i class="fas fa-check"></i> Monthly performance report</li>
+                        <li><i class="fas fa-check"></i> Email support</li>
+                    </ul>
+                    <a href="#book" class="btn-primary cta-btn">Get Started</a>
+                </div>
+                <div class="pricing-card popular reveal">
+                    <div class="tier-name">Growth</div>
+                    <div class="tier-desc">For growing companies with 4-10 crew members</div>
+                    <div class="price">$2,500<span>/mo</span></div>
+                    <div class="setup-fee">+$3,500 one-time setup</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Everything in Starter</li>
+                        <li><i class="fas fa-check"></i> Website AI chatbot</li>
+                        <li><i class="fas fa-check"></i> 5-touch SMS + email follow-up</li>
+                        <li><i class="fas fa-check"></i> Automated review generation</li>
+                        <li><i class="fas fa-check"></i> CRM integration (GoHighLevel)</li>
+                        <li><i class="fas fa-check"></i> Weekly performance reports</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                    <a href="#book" class="btn-primary cta-btn">Get Started</a>
+                </div>
+                <div class="pricing-card reveal">
+                    <div class="tier-name">Pro</div>
+                    <div class="tier-desc">For multi-location businesses doing $2M+ revenue</div>
+                    <div class="price">$4,000<span>/mo</span></div>
+                    <div class="setup-fee">+$5,000 one-time setup</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Everything in Growth</li>
+                        <li><i class="fas fa-check"></i> Custom AI voice training</li>
+                        <li><i class="fas fa-check"></i> Multi-location support</li>
+                        <li><i class="fas fa-check"></i> Custom CRM integrations</li>
+                        <li><i class="fas fa-check"></i> Dedicated account manager</li>
+                        <li><i class="fas fa-check"></i> White-label options</li>
+                        <li><i class="fas fa-check"></i> 24/7 phone support</li>
+                    </ul>
+                    <a href="#book" class="btn-primary cta-btn">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="roi-section" id="roi">
+        <div class="roi-inner">
+            <div class="roi-left">
+                <div class="section-label">ROI Calculator</div>
+                <h2>See how much you are losing - and how much we recover</h2>
+                <p>Most contractors do not realize the true cost of missed calls. One $8,000 roofing job or a $5,000 HVAC replacement covers your entire monthly fee. Enter your numbers below.</p>
+                <div class="roi-highlight">
+                    <div class="roi-highlight-item"><div class="num">$45K-120K</div><div class="txt">Average annual loss from missed calls</div></div>
+                    <div class="roi-highlight-item"><div class="num">91%</div><div class="txt">Revenue improvement with AI adoption</div></div>
+                </div>
+            </div>
+            <div class="roi-right">
+                <div class="roi-calculator">
+                    <h3><i class="fas fa-calculator" style="margin-right:10px;"></i>Missed Call Cost Calculator</h3>
+                    <div class="calc-field">
+                        <label>Average calls per day</label>
+                        <input type="number" id="callsPerDay" value="15" min="1">
+                    </div>
+                    <div class="calc-field">
+                        <label>Calls missed per day (estimate)</label>
+                        <input type="number" id="missedPerDay" value="5" min="0">
+                    </div>
+                    <div class="calc-field">
+                        <label>Average job value</label>
+                        <select id="jobValue">
+                            <option value="400">$400 (Service call)</option>
+                            <option value="800">$800 (HVAC service)</option>
+                            <option value="2500" selected>$2,500 (Plumbing job)</option>
+                            <option value="8000">$8,000 (Roof repair)</option>
+                            <option value="12000">$12,000 (HVAC replacement)</option>
+                        </select>
+                    </div>
+                    <div class="calc-field">
+                        <label>Close rate on answered calls (%)</label>
+                        <input type="number" id="closeRate" value="40" min="1" max="100">
+                    </div>
+                    <div class="calc-result">
+                        <div class="label">Annual Revenue Lost</div>
+                        <div class="value" id="annualLoss">$182,500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials-section" id="testimonials">
+        <div class="testimonials-inner">
+            <div class="section-label" style="color:var(--accent);">Results</div>
+            <h2>Contractors who stopped missing calls</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card reveal">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="quote">"We were losing $19,440 per month to missed calls. HomeAI captured 14 calls in the first week, booked 3 estimates, and one turned into a $4,200 job. It paid for itself in 48 hours."</div>
+                    <div class="testimonial-author">
+                        <div class="avatar">JM</div>
+                        <div><div class="name">James Mitchell</div><div class="role">Owner, Mitchell HVAC - Phoenix, AZ</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="quote">"The follow-up system is insane. We used to send one text and forget. Now we get bookings from follow-up #4 and #5 regularly. Our close rate went from 28% to 61% in 90 days."</div>
+                    <div class="testimonial-author">
+                        <div class="avatar">SW</div>
+                        <div><div class="name">Sarah Wilson</div><div class="role">Operations Manager, Wilson Plumbing - Dallas, TX</div></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="quote">"After-hours calls alone brought in $3,200 in the first month. We used to send them all to voicemail. Now every emergency gets answered, qualified, and routed to our on-call tech. Game changer."</div>
+                    <div class="testimonial-author">
+                        <div class="avatar">RK</div>
+                        <div><div class="name">Robert Kim</div><div class="role">Owner, Kim Electrical - Atlanta, GA</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+        <div class="demo-inner">
+            <div class="section-label" style="color:var(--accent);">Live Demo</div>
+            <h2>Talk to our AI receptionist</h2>
+            <p class="subtitle">Experience how HomeAI answers calls, qualifies leads, and books appointments. Try it now.</p>
+            <div class="demo-widget">
+                <div class="demo-mic"><i class="fas fa-microphone"></i></div>
+                <h3>Press to talk</h3>
+                <p>Uses your microphone. Headphones recommended for best experience.</p>
+            </div>
+            <div class="demo-info">
+                <div class="demo-info-item"><i class="fas fa-clock"></i><span>30 min demo call</span></div>
+                <div class="demo-info-item"><i class="fas fa-video"></i><span>Google Meet</span></div>
+                <div class="demo-info-item"><i class="fas fa-user"></i><span>One on one</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="booking-section" id="book">
+        <div class="booking-inner">
+            <div class="section-label">Get Started</div>
+            <h2>Book your free demo</h2>
+            <p class="subtitle">Tell us about your business and we will show you HomeAI on a quick call. No commitment. No pressure.</p>
+            <div class="booking-form">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>First Name</label>
+                        <input type="text" placeholder="John" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Last Name</label>
+                        <input type="text" placeholder="Smith" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>Business Name</label>
+                        <input type="text" placeholder="Smith HVAC" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Phone Number</label>
+                        <input type="tel" placeholder="(555) 123-4567" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>Email</label>
+                        <input type="email" placeholder="john@smithhvac.com" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Trade</label>
+                        <select required>
+                            <option value="">Select your trade</option>
+                            <option value="hvac">HVAC</option>
+                            <option value="plumbing">Plumbing</option>
+                            <option value="roofing">Roofing</option>
+                            <option value="electrical">Electrical</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label>Annual Revenue (approximate)</label>
+                    <select>
+                        <option value="">Select range</option>
+                        <option value="under500k">Under $500K</option>
+                        <option value="500k-1m">$500K - $1M</option>
+                        <option value="1m-3m" selected>$1M - $3M (Sweet Spot)</option>
+                        <option value="3m+">$3M+</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>What is your biggest challenge with calls?</label>
+                    <textarea placeholder="e.g., We miss 60% of after-hours calls and never follow up on estimates..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-calendar-check"></i>Book My Free Demo</button>
+                <p class="form-note">Free 7-day pilot available. No credit card required. Cancel anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="#" class="logo">Home<span>AI</span></a>
+                <p>AI-powered lead capture and follow-up system built exclusively for home service trades. Stop losing calls. Start booking jobs.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#demo">Live Demo</a>
+                <a href="#roi">ROI Calculator</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="#">About Us</a>
+                <a href="#">Case Studies</a>
+                <a href="#">Blog</a>
+                <a href="#">Careers</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">Help Center</a>
+                <a href="#">Integrations</a>
+                <a href="#">Status</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>2026 HomeAI. All rights reserved.</div>
+            <div>Built for contractors, by people who understand trades.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Scroll reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ROI Calculator
+        function calculateROI() {
+            const callsPerDay = parseInt(document.getElementById('callsPerDay').value) || 0;
+            const missedPerDay = parseInt(document.getElementById('missedPerDay').value) || 0;
+            const jobValue = parseInt(document.getElementById('jobValue').value) || 0;
+            const closeRate = parseInt(document.getElementById('closeRate').value) || 0;
+
+            const annualMissed = missedPerDay * 365;
+            const potentialRevenue = annualMissed * jobValue * (closeRate / 100);
+
+            document.getElementById('annualLoss').textContent = '$' + potentialRevenue.toLocaleString();
+        }
+
+        document.getElementById('callsPerDay').addEventListener('input', calculateROI);
+        document.getElementById('missedPerDay').addEventListener('input', calculateROI);
+        document.getElementById('jobValue').addEventListener('change', calculateROI);
+        document.getElementById('closeRate').addEventListener('input', calculateROI);
+
+        // Initialize
+        calculateROI();
+
+        // Demo mic interaction
+        document.querySelector('.demo-mic').addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => this.style.transform = 'scale(1.1)', 100);
+            setTimeout(() => this.style.transform = '', 300);
+        });
+    </script>
+</body>
+</html>
